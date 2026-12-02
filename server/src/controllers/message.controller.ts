@@ -5,6 +5,8 @@ import {
   stepCountIs,
   streamText,
   toUIMessageStream,
+  type UIMessage,
+  type UIMessagePart,
 } from "ai";
 import type { NextFunction, Request, Response } from "express";
 import { DEFAULT_CHAT_MODEL } from "@/ai/models";
@@ -69,6 +71,12 @@ export const createChatController = async (
     return;
   }
 
+  await Message.create({
+    _id: parsedBody.data.message.id,
+    role: "user",
+    parts: parsedBody.data.message.parts,
+  });
+
   try {
     const result = streamText({
       model: openRouter(parsedBody.data.selectedModelId),
@@ -108,8 +116,17 @@ export const getMessagesController = async (
     return;
   }
 
+  const uiMessages: UIMessage[] = messages.map((m) => ({
+    id: m._id.toString(),
+    role: m.role,
+    parts: m.parts as UIMessagePart<any, any>[],
+    metadata: {
+      createdAt: m.createdAt,
+    },
+  }));
+
   res.status(200).json({
     message: "Messages retrieved successfully",
-    data: messages,
+    data: uiMessages,
   });
 };
