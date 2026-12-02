@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import morgan from "morgan";
 import { connectToDatabase } from "./config/db.config";
-import chatRouter from "./routes/chat.route";
+import chatRouter from "./routes/message.route";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
